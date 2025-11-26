@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encoder-Decoder App</title>
+
+    <!-- LINK CSS FILE -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Encoder-Decoder</h1>
+            <p>Secure Media Encoding</p>
+        </div>
+
+        <!-- Login Page -->
+        <div id="loginPage" class="content page active">
+            <h2>Login</h2>
+            <div id="loginMessage" class="message"></div>
+            <div class="form-group">
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password">
+            </div>
+            <button class="btn" onclick="handleLogin()">Login</button>
+            <button class="link-btn" onclick="showSignup()">Don't have an account? Sign up</button>
+        </div>
+
+        <!-- Signup Page -->
+        <div id="signupPage" class="content page">
+            <h2>Sign Up</h2>
+            <div id="signupMessage" class="message"></div>
+            <div class="form-group">
+                <label for="signupName">Name</label>
+                <input type="text" id="signupName" placeholder="Enter your name">
+            </div>
+            <div class="form-group">
+                <label for="signupEmail">Email</label>
+                <input type="email" id="signupEmail" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label for="signupPassword">Password</label>
+                <input type="password" id="signupPassword" placeholder="Min 6 characters">
+            </div>
+            <button class="btn" onclick="handleSignup()">Sign Up</button>
+            <button class="link-btn" onclick="showLogin()">Already have an account? Login</button>
+        </div>
+
+        <!-- App Page -->
+        <div id="appPage" class="content page">
+            <div class="user-info">
+                Welcome, <strong id="userName"></strong>!
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('text')">📝 Text</div>
+                <div class="tab" onclick="switchTab('file')">📁 File</div>
+            </div>
+
+            <!-- Text Encoding -->
+            <div id="textTab" class="tab-content active">
+                <div class="encoding-options">
+                    <button class="active" onclick="selectEncoding('base64')">Base64</button>
+                    <button onclick="selectEncoding('hex')">Hex</button>
+                    <button onclick="selectEncoding('rot13')">ROT13</button>
+                </div>
+
+                <div class="form-group">
+                    <label for="inputText">Input Text</label>
+                    <textarea id="inputText" placeholder="Enter text to encode/decode..."></textarea>
+                </div>
+
+                <button class="btn" onclick="encodeText()">Encode</button>
+                <button class="btn btn-secondary" onclick="decodeText()">Decode</button>
+
+                <div class="form-group" style="margin-top: 25px;">
+                    <label for="outputText">Output</label>
+                    <textarea id="outputText" readonly placeholder="Result will appear here..."></textarea>
+                </div>
+            </div>
+
+            <!-- File Encoding -->
+            <div id="fileTab" class="tab-content">
+                <div class="form-group">
+                    <label>Select File Type:</label>
+                    <div class="file-type-options">
+                        <button class="file-type-btn active" onclick="selectFileType('image')">🖼️ Image</button>
+                        <button class="file-type-btn" onclick="selectFileType('audio')">🎵 Audio</button>
+                        <button class="file-type-btn" onclick="selectFileType('video')">🎬 Video</button>
+                    </div>
+                </div>
+
+                <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                    <input type="file" id="fileInput" accept="image/*,audio/*,video/*" onchange="handleFileSelect(event)">
+                    <div class="file-upload-icon">📤</div>
+                    <p><strong>Click to upload file</strong></p>
+                    <p style="font-size: 14px; color: #666;">Upload your selected file type</p>
+                </div>
+
+                <div id="fileInfo" class="file-info">
+                    <p><strong>File:</strong> <span id="fileName"></span></p>
+                    <p><strong>Size:</strong> <span id="fileSize"></span></p>
+                    <p><strong>Type:</strong> <span id="fileType"></span></p>
+                </div>
+
+                <div id="fileErrorMsg" class="message"></div>
+
+                <!-- Embed hidden message into image -->
+                <div id="embedGroup" style="margin-top: 15px;">
+                    <label for="hiddenMessage">Hidden Message (will be encrypted and embedded into image)</label>
+                    <textarea id="hiddenMessage" placeholder="Enter secret to embed..."></textarea>
+                    <div class="form-group" style="margin-top: 8px;">
+                        <label for="embedPassword">Password to encrypt hidden message</label>
+                        <input type="password" id="embedPassword" placeholder="Enter password">
+                    </div>
+                    <button class="btn" id="embedBtn" onclick="embedHiddenIntoSelectedImage()">Encrypt & Embed into Image</button>
+                </div>
+
+                <button class="btn" id="encodeFileBtn" onclick="encodeFile()" style="display: none;">Encode File</button>
+                <button class="btn btn-secondary" id="clearFileBtn" onclick="clearFile()" style="display: none;">Clear File</button>
+
+                <div class="form-group" id="encodedOutputGroup" style="margin-top: 25px; display: none;">
+                    <label for="encodedOutput">Encoded Output</label>
+                    <textarea id="encodedOutput" readonly></textarea>
+                    <button class="btn download-btn" onclick="downloadEncodedFile()">Download as Text File</button>
+                </div>
+
+                <div class="form-group" style="margin-top: 25px;">
+                    <label for="decodeInput">Decode Base64 to File</label>
+                    <textarea id="decodeInput" placeholder="Paste Base64 encoded data here..."></textarea>
+                    <button class="btn btn-secondary" onclick="decodeFile()">Decode & Preview</button>
+                </div>
+
+                <div class="form-group" style="margin-top: 12px;">
+                    <label for="decodeHiddenPassword">Password to decrypt hidden message</label>
+                    <input type="password" id="decodeHiddenPassword" placeholder="Password to decrypt hidden message">
+                    <button class="btn btn-secondary" onclick="extractHiddenFromData()" style="margin-top:8px;">Extract Hidden Message</button>
+                    <div id="extractedHidden" class="message" style="display:none; margin-top:8px;"></div>
+                </div>
+
+                <div id="mediaPreview" class="media-preview"></div>
+            </div>
+
+            <button class="btn btn-secondary" onclick="handleLogout()" style="margin-top: 25px;">Logout</button>
+        </div>
+    </div>
+
+    <!-- LINK JS FILE -->
+    <script src="script.js"></script>
+
+</body>
+</html>
